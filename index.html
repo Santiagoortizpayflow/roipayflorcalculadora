@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payflow - ROI Calculator</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 32px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 3rem 2rem;
+    }
+
+    .section {
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1e3c72;
+      margin-bottom: 1.5rem;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e0e6ed;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 2fr 0.5fr;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-row label {
+      font-size: 14px;
+      color: #2c3e50;
+      font-weight: 500;
+    }
+
+    .input-row input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: linear-gradient(to right, #e0e6ed 0%, #2a5298 100%);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .input-row input[type="range"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .input-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2a5298;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(42, 82, 152, 0.3);
+    }
+
+    .input-row input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #2a5298;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 8px rgba(42, 82, 152, 0.3);
+    }
+
+    .value {
+      text-align: right;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2a5298;
+      min-width: 100px;
+    }
+
+    .pricing-info {
+      background: #e8f0f7;
+      border-left: 4px solid #2a5298;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      font-size: 13px;
+      color: #2c3e50;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin: 2rem 0;
+    }
+
+    @media (max-width: 768px) {
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-card {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%);
+      padding: 1.5rem;
+      border-radius: 12px;
+      border-left: 4px solid #2a5298;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: #7f8c8d;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #1e3c72;
+    }
+
+    .metric-value.positive {
+      color: #27ae60;
+    }
+
+    .metric-value.negative {
+      color: #e74c3c;
+    }
+
+    .investment-section {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+      border-left: 4px solid #e74c3c;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin: 1.5rem 0;
+    }
+
+    .investment-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #c0392b;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .investment-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(192, 57, 43, 0.1);
+    }
+
+    .investment-row:last-child {
+      border-bottom: none;
+    }
+
+    .investment-row label {
+      color: #2c3e50;
+      font-weight: 500;
+    }
+
+    .investment-row value {
+      font-weight: 700;
+      color: #c0392b;
+    }
+
+    .chart-container {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+      min-height: 350px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    .chart-bar {
+      text-align: center;
+      flex: 1;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 80px;
+      margin: 0 auto 15px;
+      border-radius: 8px 8px 0 0;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .bar.benefit {
+      background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+    }
+
+    .bar.cost {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+
+    .bar-label {
+      font-size: 13px;
+      color: #7f8c8d;
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .bar-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3c72;
+    }
+
+    .impact-section {
+      background: white;
+      border: 1px solid #e0e6ed;
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 2rem 0;
+    }
+
+    .impact-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #7f8c8d;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1.5rem;
+    }
+
+    .impact-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .impact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      font-size: 14px;
+      border-bottom: 1px solid #f0f3f7;
+    }
+
+    .impact-row:last-child {
+      border-bottom: none;
+    }
+
+    .impact-row label {
+      color: #2c3e50;
+      font-weight: 500;
+    }
+
+    .impact-row value {
+      font-weight: 700;
+      color: #2a5298;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 2rem;
+      justify-content: center;
+    }
+
+    button {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(42, 82, 152, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(42, 82, 152, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f5f7fa;
+      color: #2a5298;
+      border: 2px solid #2a5298;
+    }
+
+    .btn-secondary:hover {
+      background: #e8f0f7;
+    }
+
+    .footer {
+      background: #f8f9fb;
+      padding: 1.5rem 2rem;
+      text-align: center;
+      color: #7f8c8d;
+      font-size: 13px;
+      border-top: 1px solid #e0e6ed;
+    }
+
+    .footer p {
+      margin: 5px 0;
+    }
+
+    @media print {
+      body {
+        background: white !important;
+      }
+      .container {
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .button-group {
+        display: none !important;
+      }
+      .input-row input[type="range"] {
+        display: none !important;
+      }
+      .input-row {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 1rem !important;
+      }
+      .value {
+        text-align: left !important;
+      }
+      .header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .investment-section {
+        background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        border-left-color: #0284c7 !important;
+      }
+      .metric-card {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .metric-value {
+        color: #1e3c72 !important;
+      }
+      .metric-value.positive {
+        color: #27ae60 !important;
+      }
+      .metric-value.negative {
+        color: #e74c3c !important;
+      }
+      .chart-container {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8f0f7 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .bar.benefit {
+        background: linear-gradient(135deg, #27ae60 0%, #229954 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .bar.cost {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .impact-section {
+        background: white !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .pricing-info {
+        background: #e8f0f7 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Payflow</h1>
+      <p>Calculadora de ROI - Impacto en Rotación y Ausentismo</p>
+    </div>
+
+    <div class="content">
+      <!-- Datos de la empresa -->
+      <div class="section">
+        <h2 class="section-title">📊 Datos de la empresa</h2>
+        <div class="input-row">
+          <label>Número de empleados totales</label>
+          <input type="range" id="employees" min="75" max="4000" value="400" step="25">
+          <span class="value" id="employees-out">400</span>
+        </div>
+        <div id="pricing-info" class="pricing-info"></div>
+
+        <div class="input-row">
+          <label>Salario promedio mensual (COP)</label>
+          <input type="range" id="salary" min="1000000" max="5000000" value="1800000" step="100000">
+          <span class="value" id="salary-out">$1,800,000</span>
+        </div>
+      </div>
+
+      <!-- Supuestos de cálculo -->
+      <div class="investment-section" style="background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%); border-left-color: #0284c7;">
+        <div class="investment-title" style="color: #0c4a6e;">⚙️ Supuestos de cálculo</div>
+        <div class="investment-row">
+          <label>Costo por rotación (turnover)</label>
+          <value style="color: #0c4a6e;">2.5M COP / empleado</value>
+        </div>
+        <div class="investment-row">
+          <label>Costo por ausentismo</label>
+          <value id="absenteeism-assumption" style="color: #0c4a6e;">40% del salario diario</value>
+        </div>
+      </div>
+
+      <!-- Rotación -->
+      <div class="section">
+        <h2 class="section-title">🔄 Rotación de personal (mensual)</h2>
+        <div class="input-row">
+          <label>Rotación actual (% mensual)</label>
+          <input type="range" id="turnover-before" min="0" max="20" value="5" step="0.5">
+          <span class="value" id="turnover-before-out">5%</span>
+        </div>
+        <div class="input-row">
+          <label>Reducción con Payflow (-21%) <span style="background: #e8f5e9; color: #27ae60; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">AUTOMÁTICO</span></label>
+          <input type="range" id="turnover-after" min="0" max="20" value="3.95" step="0.01" disabled>
+          <span class="value" id="turnover-after-out">3.95%</span>
+        </div>
+      </div>
+
+      <!-- Ausentismo -->
+      <div class="section">
+        <h2 class="section-title">📅 Ausentismo</h2>
+        <div class="input-row">
+          <label>Ausentismo actual (%)</label>
+          <input type="range" id="absenteeism-before" min="0" max="15" value="8" step="0.5">
+          <span class="value" id="absenteeism-before-out">8%</span>
+        </div>
+        <div class="input-row">
+          <label>Reducción con Payflow (-11%) <span style="background: #e8f5e9; color: #27ae60; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">AUTOMÁTICO</span></label>
+          <input type="range" id="absenteeism-after" min="0" max="15" value="7.12" step="0.01" disabled>
+          <span class="value" id="absenteeism-after-out">7.12%</span>
+        </div>
+      </div>
+
+      <!-- Inversión en Payflow -->
+      <div class="investment-section">
+        <div class="investment-title">💳 Inversión en Payflow (Colombia)</div>
+        <div class="investment-row">
+          <label>Payflow fee mensual</label>
+          <value id="monthly-fee">$0</value>
+        </div>
+        <div class="investment-row">
+          <label>Payflow fee anual (12 meses)</label>
+          <value id="annual-fee">$0</value>
+        </div>
+        <div class="investment-row">
+          <label>Setup fee (one-time, Año 1)</label>
+          <value id="setup-fee">$0</value>
+        </div>
+        <div style="border-top: 2px solid rgba(192, 57, 43, 0.2); margin: 12px 0; padding-top: 12px;">
+          <div class="investment-row">
+            <label style="font-weight: 700;">Inversión total Año 1</label>
+            <value id="total-investment-y1">$0</value>
+          </div>
+          <div class="investment-row">
+            <label style="font-weight: 700;">Inversión total Años 2+</label>
+            <value id="total-investment-y2">$0</value>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ahorros operativos -->
+      <div class="section">
+        <h2 class="section-title">💰 Ahorros operativos anuales</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Ahorro por rotación</div>
+            <div class="metric-value positive" id="savings-turnover">$0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Ahorro por ausentismo</div>
+            <div class="metric-value positive" id="savings-absenteeism">$0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Ahorro total anual</div>
+            <div class="metric-value positive" id="savings-total" style="font-size: 32px;">$0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Ahorro por empleado</div>
+            <div class="metric-value positive" id="savings-per-employee">$0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beneficio neto -->
+      <div class="section">
+        <h2 class="section-title">📈 Beneficio neto (Ahorro - Inversión)</h2>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Año 1</div>
+            <div class="metric-value" id="net-benefit-y1">$0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Años 2+</div>
+            <div class="metric-value positive" id="net-benefit-y2">$0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfica comparativa -->
+      <div class="section">
+        <h2 class="section-title">📊 Comparación: Beneficio vs Inversión anual</h2>
+        <div class="chart-container">
+          <div class="chart-bar">
+            <div class="bar cost" id="bar-investment"></div>
+            <div class="bar-label">Inversión Año 1</div>
+            <div class="bar-value" id="cost-investment">$0M</div>
+          </div>
+          <div class="chart-bar">
+            <div class="bar benefit" id="bar-benefit"></div>
+            <div class="bar-label">Ahorro anual</div>
+            <div class="bar-value" id="cost-benefit">$0M</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desglose detallado -->
+      <div class="section">
+        <h2 class="section-title">📋 Desglose del impacto anual</h2>
+        <div class="impact-section">
+          <div class="impact-title">Rotación de personal</div>
+          <div class="impact-rows">
+            <div class="impact-row">
+              <label>Empleados con rotación (Antes)</label>
+              <value id="impact-turn-before">0</value>
+            </div>
+            <div class="impact-row">
+              <label>Empleados con rotación (Después)</label>
+              <value id="impact-turn-after">0</value>
+            </div>
+            <div class="impact-row" style="background: #f0f3f7; padding: 12px; border-radius: 6px; border: none;">
+              <label style="font-weight: 700;">Empleados retenidos anualmente</label>
+              <value id="impact-turn-diff">0</value>
+            </div>
+          </div>
+        </div>
+
+        <div class="impact-section">
+          <div class="impact-title">Ausentismo anual</div>
+          <div class="impact-rows">
+            <div class="impact-row">
+              <label>Días de ausentismo (Antes)</label>
+              <value id="impact-absent-before">0</value>
+            </div>
+            <div class="impact-row">
+              <label>Días de ausentismo (Después)</label>
+              <value id="impact-absent-after">0</value>
+            </div>
+            <div class="impact-row" style="background: #f0f3f7; padding: 12px; border-radius: 6px; border: none;">
+              <label style="font-weight: 700;">Días de productividad recuperados</label>
+              <value id="impact-absent-diff">0</value>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botones de acción -->
+      <div class="button-group">
+        <button class="btn-primary" onclick="window.print()">🖨️ Imprimir reporte</button>
+        <button class="btn-secondary" onclick="resetCalculator()">↻ Restablecer valores</button>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p><strong>Payflow - Acceso a salario ganado en tiempo real</strong></p>
+      <p>Precios y cálculos basados en master pricing table Colombia 2026</p>
+    </div>
+  </div>
+
+  <script>
+    // Tabla de precios de Payflow - Colombia (MAX)
+    const pricingTable = {
+      "75-99": { monthly: 500000, setup: 500000 },
+      "100-124": { monthly: 700000, setup: 750000 },
+      "125-149": { monthly: 900000, setup: 1000000 },
+      "150-199": { monthly: 1200000, setup: 1500000 },
+      "200-249": { monthly: 1600000, setup: 1500000 },
+      "250-299": { monthly: 2000000, setup: 2000000 },
+      "300-399": { monthly: 2500000, setup: 2500000 },
+      "400-499": { monthly: 3000000, setup: 3000000 },
+      "500-599": { monthly: 3800000, setup: 4000000 },
+      "600-749": { monthly: 4500000, setup: 5000000 },
+      "750-999": { monthly: 6000000, setup: 6000000 },
+      "1000-1249": { monthly: 7000000, setup: 8000000 },
+      "1250-1499": { monthly: 8000000, setup: 10000000 },
+      "1500-1999": { monthly: 9000000, setup: 12000000 },
+      "2000-2499": { monthly: 11500000, setup: 12000000 },
+      "2500-2999": { monthly: 14000000, setup: 16000000 },
+      "3000-3999": { monthly: 15500000, setup: 16000000 },
+      "4000-4999": { monthly: 17000000, setup: 18000000 }
+    };
+
+    function getPricing(employees) {
+      const ranges = Object.keys(pricingTable).sort((a, b) => {
+        return parseInt(a.split('-')[0]) - parseInt(b.split('-')[0]);
+      });
+
+      for (let range of ranges) {
+        const [min, max] = range.split('-').map(Number);
+        if (employees >= min && employees <= max) {
+          return { range, ...pricingTable[range] };
+        }
+      }
+      return null;
+    }
+
+    const inputs = {
+      employees: document.getElementById('employees'),
+      salary: document.getElementById('salary'),
+      turnoverBefore: document.getElementById('turnover-before'),
+      turnoverAfter: document.getElementById('turnover-after'),
+      absenteeismBefore: document.getElementById('absenteeism-before'),
+      absenteeismAfter: document.getElementById('absenteeism-after')
+    };
+
+    const outputs = {
+      employees: document.getElementById('employees-out'),
+      salary: document.getElementById('salary-out'),
+      turnoverBefore: document.getElementById('turnover-before-out'),
+      turnoverAfter: document.getElementById('turnover-after-out'),
+      absenteeismBefore: document.getElementById('absenteeism-before-out'),
+      absenteeismAfter: document.getElementById('absenteeism-after-out'),
+      monthlyFee: document.getElementById('monthly-fee'),
+      annualFee: document.getElementById('annual-fee'),
+      setupFee: document.getElementById('setup-fee'),
+      totalInvestmentY1: document.getElementById('total-investment-y1'),
+      totalInvestmentY2: document.getElementById('total-investment-y2'),
+      savingsTurnover: document.getElementById('savings-turnover'),
+      savingsAbsenteeism: document.getElementById('savings-absenteeism'),
+      savingsTotal: document.getElementById('savings-total'),
+      savingsPerEmployee: document.getElementById('savings-per-employee'),
+      netBenefitY1: document.getElementById('net-benefit-y1'),
+      netBenefitY2: document.getElementById('net-benefit-y2'),
+      barInvestment: document.getElementById('bar-investment'),
+      barBenefit: document.getElementById('bar-benefit'),
+      costInvestment: document.getElementById('cost-investment'),
+      costBenefit: document.getElementById('cost-benefit'),
+      pricingInfo: document.getElementById('pricing-info'),
+      absenteeismAssumption: document.getElementById('absenteeism-assumption'),
+      impactTurnBefore: document.getElementById('impact-turn-before'),
+      impactTurnAfter: document.getElementById('impact-turn-after'),
+      impactTurnDiff: document.getElementById('impact-turn-diff'),
+      impactAbsentBefore: document.getElementById('impact-absent-before'),
+      impactAbsentAfter: document.getElementById('impact-absent-after'),
+      impactAbsentDiff: document.getElementById('impact-absent-diff')
+    };
+
+    function formatCurrency(value) {
+      return new Intl.NumberFormat('es-CO', { 
+        style: 'currency', 
+        currency: 'COP', 
+        maximumFractionDigits: 0 
+      }).format(value);
+    }
+
+    function formatNumber(value) {
+      return new Intl.NumberFormat('es-CO', { 
+        maximumFractionDigits: 0 
+      }).format(value);
+    }
+
+    function calculate() {
+      const employees = Math.round(parseFloat(inputs.employees.value));
+      const salary = parseFloat(inputs.salary.value);
+      const turnoverBeforeMonthly = parseFloat(inputs.turnoverBefore.value);
+      const absenteeismBefore = parseFloat(inputs.absenteeismBefore.value);
+
+      // Calcular valores con reducciones automáticas
+      const turnoverAfterMonthly = turnoverBeforeMonthly * (1 - 0.21);
+      const absenteeismAfter = absenteeismBefore * (1 - 0.11);
+
+      // Actualizar sliders y outputs de "después"
+      inputs.turnoverAfter.value = turnoverAfterMonthly.toFixed(2);
+      inputs.absenteeismAfter.value = absenteeismAfter.toFixed(2);
+      outputs.turnoverAfter.textContent = turnoverAfterMonthly.toFixed(2) + '%';
+      outputs.absenteeismAfter.textContent = absenteeismAfter.toFixed(2) + '%';
+
+      // Obtener precios de Payflow
+      const pricing = getPricing(employees);
+      if (pricing) {
+        outputs.monthlyFee.textContent = formatCurrency(pricing.monthly);
+        outputs.setupFee.textContent = formatCurrency(pricing.setup);
+        
+        const annualFee = pricing.monthly * 12;
+        outputs.annualFee.textContent = formatCurrency(annualFee);
+
+        const investmentY1 = pricing.setup + annualFee;
+        const investmentY2 = annualFee;
+        
+        outputs.totalInvestmentY1.textContent = formatCurrency(investmentY1);
+        outputs.totalInvestmentY2.textContent = formatCurrency(investmentY2);
+
+        // Mostrar info de pricing
+        outputs.pricingInfo.innerHTML = `<strong>Rango:</strong> ${pricing.range} empleados | <strong>Payflow fee mensual:</strong> ${formatCurrency(pricing.monthly)} | <strong>Setup fee:</strong> ${formatCurrency(pricing.setup)}`;
+      }
+
+      // Convertir rotación mensual a anual
+      const turnoverBeforeAnnual = turnoverBeforeMonthly * 12;
+      const turnoverAfterAnnual = turnoverAfterMonthly * 12;
+
+      const costPerTurnover = 2500000; // 2.5M COP por empleado (benchmark Payflow)
+      const costPerAbsentDay = (salary / 22) * 0.4; // 40% del salario diario
+
+      // Actualizar supuesto de ausentismo dinámicamente
+      outputs.absenteeismAssumption.textContent = `40% del salario diario (${formatCurrency(costPerAbsentDay)} COP/día)`;
+
+
+      // Empleados con rotación anual
+      const employeeTurnoverBefore = Math.round(employees * (turnoverBeforeAnnual / 100));
+      const employeeTurnoverAfter = Math.round(employees * (turnoverAfterAnnual / 100));
+      const employeesTurnoverDiff = employeeTurnoverBefore - employeeTurnoverAfter;
+
+      // Días de ausentismo anual
+      const annualAbsentDaysBefore = Math.round(employees * 250 * (absenteeismBefore / 100));
+      const annualAbsentDaysAfter = Math.round(employees * 250 * (absenteeismAfter / 100));
+      const absentDaysDiff = annualAbsentDaysBefore - annualAbsentDaysAfter;
+
+      // Ahorros
+      const savingsTurnover = employeesTurnoverDiff * costPerTurnover;
+      const savingsAbsenteeism = absentDaysDiff * costPerAbsentDay;
+      const savingsTotal = savingsTurnover + savingsAbsenteeism;
+      const savingsPerEmp = employees > 0 ? savingsTotal / employees : 0;
+
+      // Beneficio neto
+      const investmentY1 = pricing ? (pricing.setup + pricing.monthly * 12) : 0;
+      const investmentY2 = pricing ? (pricing.monthly * 12) : 0;
+      const netBenefitY1 = savingsTotal - investmentY1;
+      const netBenefitY2 = savingsTotal - investmentY2;
+
+      // Actualizar outputs
+      outputs.employees.textContent = formatNumber(employees);
+      outputs.salary.textContent = formatCurrency(salary);
+      outputs.turnoverBefore.textContent = turnoverBeforeMonthly.toFixed(1) + '%';
+      outputs.absenteeismBefore.textContent = absenteeismBefore.toFixed(1) + '%';
+
+      outputs.savingsTurnover.textContent = formatCurrency(savingsTurnover);
+      outputs.savingsAbsenteeism.textContent = formatCurrency(savingsAbsenteeism);
+      outputs.savingsTotal.textContent = formatCurrency(savingsTotal);
+      outputs.savingsPerEmployee.textContent = formatCurrency(savingsPerEmp);
+
+      // Beneficio neto con colores
+      const y1Element = outputs.netBenefitY1;
+      const y2Element = outputs.netBenefitY2;
+      
+      y1Element.textContent = formatCurrency(netBenefitY1);
+      y1Element.className = netBenefitY1 >= 0 ? 'metric-value positive' : 'metric-value negative';
+      
+      y2Element.textContent = formatCurrency(netBenefitY2);
+      y2Element.className = netBenefitY2 >= 0 ? 'metric-value positive' : 'metric-value negative';
+
+      // Gráficas
+      const maxValue = Math.max(investmentY1, savingsTotal) || 1;
+      
+      const heightInvestment = (investmentY1 / maxValue) * 250;
+      const heightBenefit = (savingsTotal / maxValue) * 250;
+      
+      outputs.barInvestment.style.height = heightInvestment + 'px';
+      outputs.barBenefit.style.height = heightBenefit + 'px';
+
+      const investmentM = investmentY1 / 1000000;
+      const benefitM = savingsTotal / 1000000;
+      
+      outputs.costInvestment.textContent = (investmentM >= 1 ? investmentM.toFixed(1) + 'M' : (investmentY1 / 1000).toFixed(0) + 'K');
+      outputs.costBenefit.textContent = (benefitM >= 1 ? benefitM.toFixed(1) + 'M' : (savingsTotal / 1000).toFixed(0) + 'K');
+
+      outputs.impactTurnBefore.textContent = formatNumber(employeeTurnoverBefore) + ' empleados';
+      outputs.impactTurnAfter.textContent = formatNumber(employeeTurnoverAfter) + ' empleados';
+      outputs.impactTurnDiff.textContent = formatNumber(employeesTurnoverDiff) + ' empleados';
+
+      outputs.impactAbsentBefore.textContent = formatNumber(annualAbsentDaysBefore) + ' días';
+      outputs.impactAbsentAfter.textContent = formatNumber(annualAbsentDaysAfter) + ' días';
+      outputs.impactAbsentDiff.textContent = formatNumber(absentDaysDiff) + ' días';
+    }
+
+    function resetCalculator() {
+      inputs.employees.value = 400;
+      inputs.salary.value = 1800000;
+      inputs.turnoverBefore.value = 5;
+      inputs.absenteeismBefore.value = 8;
+      calculate();
+    }
+
+    // Listeners
+    inputs.employees.addEventListener('input', calculate);
+    inputs.salary.addEventListener('input', calculate);
+    inputs.turnoverBefore.addEventListener('input', calculate);
+    inputs.absenteeismBefore.addEventListener('input', calculate);
+
+    calculate();
+  </script>
+</body>
+</html>
